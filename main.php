@@ -2,12 +2,23 @@
 
 /*
     Programa que rastreia um usário do github.
-*/
+    Projeto sugerido pelo roadmap.sh para desenvolvedor backend
 
-// include "functions.php";
+    Feito por: Rafael Costa Varela
+*/
 
 // Preparando a API
 include "enviroment.php";
+
+/*
+    O arquivo enviroment.php possui os dados básicos para utilização da
+    API do GitHub, como:
+        > API Token;
+        > $options;
+            > Cabeçalho e o método (na documentação da API existe os cabeçalhos essencias).
+*/ 
+
+// Criação de contexto
 
 $context = stream_context_create($options);
 
@@ -16,32 +27,14 @@ $context = stream_context_create($options);
 echo "Digite o usuário do github a ser rastreado: ";
 
 $line = trim(fgets(STDIN));
-$url = 'https://api.github.com/users/' . $line . '/events';
+$url = 'https://api.github.com/users/' . $line . '/events?per_page=2';
 
 echo "github-activity <" . $line . ">\n";
 
+// Resposta da com a API
 
-// dd($response = file_get_contents($url, false, $context));
+$response = file_get_contents($url, false, $context);
 
-// Interação com a API
-try{
-    $response = file_get_contents($url, false, $context);
-} catch (Exception $e) {
-    echo "Erro: " . $e->getMessage() . "\n";
-}
-// Resposta da API
+$data = json_decode($response, true);
 
-if ($response === false){
-    echo "Erro ao fazer requisição.\n";
-    if (!empty($http_response_header) && is_array($http_response_header)){
-        echo "Response headers:\n" . implode("\n", $http_response_header) . "\n";
-    }
-}else {
-    $data = json_decode($response, true);
-    
-    if (is_array($data) || is_object($data)){
-        echo print_r($data, true) . "\n";
-    } else {
-        echo $response . "\n";
-    }
-}
+echo print_r($data, true) . "\n";
